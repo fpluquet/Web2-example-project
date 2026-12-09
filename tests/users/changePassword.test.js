@@ -58,8 +58,9 @@ describe('PUT /api/users/change-password', () => {
     };
 
     const res = await changePassword(authToken, changePasswordData).expect(400);
-    expectErrorResponse(res);
-    expect(res.body).toHaveProperty('message', 'Le nouveau mot de passe doit être différent de l\'ancien');
+    // Rejeté par la validation express-validator (avant le service)
+    expectErrorResponse(res, true);
+    expect(res.body.errors.some((e) => e.msg.includes('différent de l\'ancien'))).toBe(true);
   });
 
   it('should not change password with invalid new password', async () => {

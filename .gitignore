@@ -167,3 +167,14 @@ dist
 .DS_Store
 Thumbs.db
 desktop.ini
+
+### Playwright ###
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+### Cypress ###
+/cypress/
+/e2e/cypress/videos/
+/e2e/cypress/screenshots/

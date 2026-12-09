@@ -12,7 +12,7 @@ Exemple complet d'API RESTful (gestion de comptes et de todos) construite avec N
 - **Sécurité** : Helmet, CORS, limitation du taux de requêtes (100 requêtes / 15 min par IP), mots de passe hashés (bcrypt)
 - **Documentation Swagger** : documentation interactive de l'API
 - **Front-end** : pages HTML statiques servies depuis `public/`
-- **Tests** : Jest et Supertest, sur une base en mémoire
+- **Tests** : Jest/Supertest (API), Playwright (e2e headless), Cypress (e2e navigateur visible)
 - **Structure modulaire** : Routes → Controllers → Services → Models / Repositories
 
 ## Prérequis
@@ -121,19 +121,31 @@ En cas d'erreur de validation, l'API répond `400` avec `{ "success": false, "er
 
 ## Tests
 
+Pyramide : **API (Jest)** → **e2e headless (Playwright)** → **e2e visible (Cypress)**.
+
 ```bash
+# API — base SQLite en mémoire (ne touche pas app.prod.sqlite)
 npm test
+
+# E2E headless — démarre un serveur sur le port 3100 + seed léger
+npm run test:e2e
+npm run test:e2e:report
+
+# E2E visible (démo cours) — deux terminaux
+npm run start:e2e          # terminal 1 : API + front sur :3100
+npm run test:cypress:open  # terminal 2 : UI Cypress
 ```
 
-Les tests utilisent une base SQLite en mémoire, vidée après chaque test : la base `src/data/app.prod.sqlite` n'est jamais touchée. Voir [tests/README.md](tests/README.md).
+Comptes e2e (seed léger) : `admin@example.com` / `Admin1234` et `alice@example.com` / `Password123`  
+Détails : [tests/README.md](tests/README.md), credentials dans `e2e/credentials.js`.
 
 ## Structure du projet
 
 ```
 src/
-├── config/          # Configuration (Swagger)
+├── config/          # Configuration (Swagger, JWT)
 ├── controllers/     # Orchestration HTTP (appelle les services)
-├── data/            # Fichier SQLite (app.prod.sqlite), créé au premier lancement
+├── data/            # Fichiers SQLite (prod / e2e), créés au besoin
 ├── db/              # Connexion + schéma SQLite (database.js), seed (seed.js)
 ├── middleware/      # Auth JWT, admin, validation, gestion d'erreurs
 ├── models/          # Entités métier (indépendantes du stockage)
@@ -143,5 +155,6 @@ src/
 └── app.js           # Point d'entrée
 
 public/              # Front-end statique (pages auth et application)
-tests/               # Tests Jest + Supertest
+tests/               # Tests API Jest + Supertest
+e2e/                 # Playwright (headless) + Cypress (navigateur visible)
 ```

@@ -1,52 +1,75 @@
-# Tests Organization
+# Tests
 
-This directory contains the test suite for the API project, organized by functionality for better maintainability.
+Pyramide utilisée dans ce projet :
 
-## Structure
+1. **API (Jest + Supertest)** — rapide, base SQLite en mémoire
+2. **E2E headless (Playwright)** — parcours navigateur automatisés
+3. **E2E visible (Cypress open)** — démo cours, navigateur contrôlé à l’écran
+
+## Structure API (`tests/`)
 
 ```
 tests/
 ├── helpers/
-│   ├── testHelpers.js     # Utility functions for making requests and assertions
-│   └── testSetup.js       # Global test setup and teardown
+│   ├── testHelpers.js     # createTestUser, createAdminUser, authHeader, assertions
+│   └── testSetup.js       # reset DB afterEach, close server afterAll
 ├── auth/
-│   └── register.test.js   # User registration tests
-├── routes/
-│   └── home.test.js       # Home route tests
-└── users/
-    └── changePassword.test.js # Password change functionality tests
+│   ├── register.test.js
+│   ├── login.test.js
+│   └── token.test.js      # JWT manquant / invalide / utilisateur absent
+├── users/
+│   ├── changePassword.test.js
+│   ├── profile.test.js
+│   └── adminListUsers.test.js
+├── todos/
+│   └── todos.test.js
+└── routes/
+    └── home.test.js       # GET / sert l’index HTML statique
 ```
 
-## Helper Functions
+### Helpers utiles
 
-### testHelpers.js
-- `createTestUser()` - Creates a test user and returns token and userId
-- `attemptLogin(email, password)` - Attempts to log in with given credentials
-- `changePassword(token, passwordData)` - Makes a password change request
-- `expectSuccessResponse(response, message?)` - Asserts successful API response
-- `expectErrorResponse(response, hasErrors?)` - Asserts error API response
+- `createTestUser(overrides?)` — inscription (rôle `user`) ou insertion admin si `role: 'admin'`
+- `createAdminUser()` — raccourci admin
+- `authHeader(token)` — `{ Authorization: 'Bearer …' }`
+- `attemptLogin` / `changePassword` / `signToken`
+- `expectSuccessResponse` / `expectErrorResponse`
 
-### testSetup.js
-- Global test setup and teardown
-- Database cleanup after each test
-- Application cleanup after all tests
-
-## Running Tests
+### Lancer les tests API
 
 ```bash
-# Run all tests
-yarn test
-
-# Run specific test file
-yarn test auth/register.test.js
-
-# Run tests in a specific directory
-yarn test users/
+npm test
+npm test -- auth/login.test.js
+npm test -- users/
 ```
 
-## Adding New Tests
+Base en mémoire (`ENVIRONMENT=test`) : `src/data/app.prod.sqlite` n’est jamais touchée.
 
-1. Create test files in the appropriate directory based on functionality
-2. Import required helpers from `../helpers/testHelpers.js`
-3. Import test setup with `import '../helpers/testSetup.js'`
-4. Follow the existing naming convention: `*.test.js`
+## E2E Playwright (headless)
+
+```bash
+npm run test:e2e          # lance le serveur e2e + les specs
+npm run test:e2e:report   # rapport HTML Playwright
+```
+
+- Specs : `e2e/playwright/*.spec.js`
+- Serveur : port **3100**, base `src/data/app.e2e.sqlite`, seed léger (`admin` + `alice`)
+- Comptes : voir `e2e/credentials.js`
+
+## E2E Cypress (navigateur visible)
+
+Dans un terminal :
+
+```bash
+npm run start:e2e
+```
+
+Dans un autre :
+
+```bash
+npm run test:cypress:open
+```
+
+Choisir un spec dans `e2e/cypress/e2e/` (commentés en français pour le cours).
+
+Mode headless optionnel : `npm run test:cypress` (serveur e2e déjà démarré).
